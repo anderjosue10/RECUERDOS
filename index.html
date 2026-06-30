@@ -1,218 +1,512 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
   <title>Nuestros Recuerdos 💕</title>
   <style>
+    /* ----- RESET Y ESTILOS GENERALES ----- */
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: linear-gradient(145deg, #fce4ec 0%, #f8bbd0 100%);
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       padding: 1rem;
     }
     .container {
-      max-width: 600px;
+      max-width: 700px;
+      width: 100%;
       margin: 0 auto;
     }
-    h1 {
-      text-align: center;
-      margin: 1rem 0;
-      color: #ad1457;
-      font-size: 2rem;
-      text-shadow: 1px 1px 2px white;
-    }
-    .upload-section {
+
+    /* ----- LOGIN ----- */
+    #loginScreen {
       background: white;
-      border-radius: 20px;
-      padding: 1rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
+      padding: 2rem 1.5rem;
+      border-radius: 40px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+      max-width: 400px;
+      margin: 0 auto;
     }
-    .upload-section input, .upload-section textarea {
+    #loginScreen h2 {
+      color: #ad1457;
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    #loginScreen label {
+      display: block;
+      font-weight: 600;
+      color: #880e4f;
+      margin: 0.8rem 0 0.2rem;
+    }
+    #loginScreen input {
       width: 100%;
-      padding: 12px;
-      border: 1px solid #e91e63;
-      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid #e91e63;
+      border-radius: 30px;
       font-size: 1rem;
       outline: none;
+      transition: 0.2s;
     }
-    .upload-section textarea {
-      height: 60px;
-      resize: vertical;
-      font-family: inherit;
+    #loginScreen input:focus {
+      border-color: #ad1457;
+      box-shadow: 0 0 0 3px rgba(233,30,99,0.15);
     }
-    .btn {
+    .btn-login {
+      width: 100%;
       background: #e91e63;
       color: white;
       border: none;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 1rem;
+      padding: 14px;
+      border-radius: 30px;
+      font-size: 1.2rem;
       font-weight: bold;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(233,30,99,0.3);
+    }
+    .btn-login:active { transform: scale(0.96); }
+    .error-msg {
+      color: #c62828;
+      background: #ffebee;
+      padding: 0.6rem;
+      border-radius: 30px;
+      text-align: center;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    /* ----- APLICACIÓN PRINCIPAL (oculta hasta login) ----- */
+    #appScreen {
+      display: none;
+    }
+    h1 {
+      text-align: center;
+      color: #ad1457;
+      font-size: 2.2rem;
+      margin: 0.5rem 0 1.2rem;
+      text-shadow: 1px 2px 4px rgba(255,255,255,0.6);
+    }
+
+    /* ----- FORMULARIO DE SUBIDA ----- */
+    .upload-card {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(4px);
+      border-radius: 28px;
+      padding: 1.5rem 1.2rem;
+      box-shadow: 0 8px 30px rgba(173,20,87,0.15);
+      margin-bottom: 2.5rem;
+    }
+    .upload-card label {
+      display: block;
+      font-weight: 600;
+      color: #880e4f;
+      margin: 0.5rem 0 0.2rem;
+      font-size: 0.9rem;
+    }
+    .upload-card input,
+    .upload-card textarea,
+    .upload-card select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #e91e63;
+      border-radius: 16px;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      transition: 0.2s;
+      margin-bottom: 0.4rem;
+      font-family: inherit;
+    }
+    .upload-card input:focus,
+    .upload-card textarea:focus,
+    .upload-card select:focus {
+      border-color: #ad1457;
+      box-shadow: 0 0 0 3px rgba(233,30,99,0.15);
+    }
+    .upload-card textarea {
+      height: 70px;
+      resize: vertical;
+    }
+    .file-wrapper input[type="file"] {
+      border: 2px dashed #e91e63;
+      background: #fff0f5;
+      padding: 14px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .file-wrapper input[type="file"]::file-selector-button {
+      background: #e91e63;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      margin-right: 12px;
       cursor: pointer;
       transition: 0.2s;
     }
-    .btn:active { transform: scale(0.96); }
+    .file-wrapper input[type="file"]::file-selector-button:hover {
+      background: #c2185b;
+    }
+    .btn-subir {
+      width: 100%;
+      background: #e91e63;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(233,30,99,0.3);
+    }
+    .btn-subir:active { transform: scale(0.96); }
+    .btn-subir:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ----- SECCIONES Y GALERÍA ----- */
+    .seccion {
+      margin-bottom: 2.2rem;
+    }
+    .seccion-titulo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #880e4f;
+      padding-left: 0.5rem;
+      margin-bottom: 1rem;
+      border-left: 6px solid #e91e63;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seccion-titulo span {
+      background: #e91e63;
+      color: white;
+      font-size: 0.9rem;
+      padding: 0.1rem 0.9rem;
+      border-radius: 30px;
+      margin-left: 0.5rem;
+    }
     .gallery {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 1.2rem;
     }
     .card {
       background: white;
-      border-radius: 20px;
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
       transition: transform 0.2s;
     }
     .card:active { transform: scale(0.98); }
     .card img {
       width: 100%;
-      max-height: 400px;
+      max-height: 450px;
       object-fit: cover;
       display: block;
+      background: #f3e5f5;
     }
-    .card p {
-      padding: 0.8rem 1rem;
-      color: #555;
-      font-size: 0.95rem;
+    .card-content {
+      padding: 1rem 1.2rem 1rem;
     }
-    .card small {
-      display: block;
-      padding: 0 1rem 0.8rem 1rem;
-      color: #aaa;
+    .card-content p {
+      color: #333;
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 0.3rem;
+    }
+    .card-content .fecha {
+      color: #9e9e9e;
       font-size: 0.8rem;
+      display: block;
+      margin-top: 0.3rem;
     }
-    .loading, .empty {
+    .card-content .categoria {
+      display: inline-block;
+      background: #fce4ec;
+      color: #ad1457;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      margin-top: 0.4rem;
+    }
+    .empty-state {
       text-align: center;
       color: #ad1457;
-      font-style: italic;
-      margin-top: 2rem;
+      font-size: 1.1rem;
+      padding: 3rem 1rem;
+      background: rgba(255,255,255,0.5);
+      border-radius: 40px;
+      margin-top: 1rem;
     }
+    .empty-state .emoji { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+
+    .logout-btn {
+      background: transparent;
+      border: 2px solid #ad1457;
+      color: #ad1457;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      float: right;
+      margin-top: 0.2rem;
+      transition: 0.2s;
+    }
+    .logout-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>💖 Nuestros Recuerdos</h1>
 
-    <!-- Subida de imágenes -->
-    <div class="upload-section">
-      <input type="file" id="fileInput" accept="image/*" capture="environment">
-      <textarea id="descInput" placeholder="Un recuerdo bonito... (opcional)"></textarea>
-      <button class="btn" id="uploadBtn">📸 Subir foto</button>
-      <small style="color:gray; text-align:center;">Ambos podéis subir desde el móvil o PC</small>
-    </div>
-
-    <!-- Galería -->
-    <div id="gallery" class="gallery">
-      <div class="loading">Cargando recuerdos...</div>
-    </div>
+<div class="container">
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginScreen">
+    <h2>🔐 Acceso</h2>
+    <label>👤 Usuario</label>
+    <input type="text" id="usernameInput" placeholder="HACKER" value="HACKER" />
+    <label>🔑 Contraseña</label>
+    <input type="password" id="passwordInput" placeholder="HACKER1234" value="HACKER1234" />
+    <button class="btn-login" id="loginBtn">Entrar</button>
+    <div class="error-msg" id="loginError">Usuario o contraseña incorrectos</div>
   </div>
 
-  <!-- Firebase SDKs desde CDN -->
-  <script type="module">
-    // ⚙️ CONFIGURACIÓN DE FIREBASE (reemplaza con tus datos)
-    const firebaseConfig = {
-      apiKey: "AIzaSyA_TU...TU_API_KEY",
-      authDomain: "tu-proyecto.firebaseapp.com",
-      projectId: "tu-proyecto",
-      storageBucket: "tu-proyecto.appspot.com",
-      messagingSenderId: "123456789",
-      appId: "1:123456789:web:abc123..."
-    };
+  <!-- APLICACIÓN PRINCIPAL (oculta) -->
+  <div id="appScreen">
+    <h1>💖 Nuestros Recuerdos <button class="logout-btn" id="logoutBtn">Salir</button></h1>
 
-    // Inicializar Firebase
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    <!-- FORMULARIO DE SUBIDA -->
+    <div class="upload-card">
+      <label>📸 Elegir foto</label>
+      <div class="file-wrapper">
+        <input type="file" id="fileInput" accept="image/*" capture="environment" />
+      </div>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-    const auth = getAuth(app);
+      <label>✏️ Descripción</label>
+      <textarea id="descInput" placeholder="¿Qué pasó ese día?"></textarea>
 
-    // Autenticación anónima (necesaria para que las reglas permitan escribir)
-    signInAnonymously(auth).catch(console.error);
+      <label>📂 Sección / categoría</label>
+      <select id="seccionInput">
+        <option value="General">General</option>
+        <option value="Citas">Citas</option>
+        <option value="Viajes">Viajes</option>
+        <option value="Casa">Casa</option>
+        <option value="Celebraciones">Celebraciones</option>
+        <option value="Otro">Otro</option>
+      </select>
+      <input type="text" id="seccionPersonalizada" placeholder="O escribe tu propia sección..." />
 
-    // Elementos
-    const fileInput = document.getElementById('fileInput');
-    const descInput = document.getElementById('descInput');
-    const uploadBtn = document.getElementById('uploadBtn');
-    const gallery = document.getElementById('gallery');
+      <button class="btn-subir" id="uploadBtn">📤 Subir recuerdo</button>
+      <small style="display:block;text-align:center;color:#888;margin-top:0.5rem;">Ambos podéis subir desde el móvil o PC</small>
+    </div>
 
-    // Subir imagen
-    uploadBtn.addEventListener('click', async () => {
-      const file = fileInput.files[0];
-      if (!file) {
-        alert('Selecciona una imagen primero 📸');
-        return;
-      }
+    <!-- GALERÍA -->
+    <div id="galleryContainer">
+      <div class="empty-state"><span class="emoji">🌅</span>Cargando recuerdos...</div>
+    </div>
+  </div>
+</div>
 
-      uploadBtn.disabled = true;
-      uploadBtn.textContent = 'Subiendo...';
+<!-- ========================================================== -->
+<!-- FIREBASE SDK (compat)                                      -->
+<!-- ========================================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
-      try {
-        // 1. Subir archivo a Firebase Storage
-        const storageRef = ref(storage, `recuerdos/${Date.now()}_${file.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, file);
+<script>
+  // 🔥 CONFIGURACIÓN DE FIREBASE (TUS DATOS)
+  const firebaseConfig = {
+    apiKey: "AIzaSyChTfECniDuiifQ6zzRvfXqSUUTcwuvpyg",
+    authDomain: "nuestros-recuerdos-df2e3.firebaseapp.com",
+    databaseURL: "https://nuestros-recuerdos-df2e3-default-rtdb.firebaseio.com",
+    projectId: "nuestros-recuerdos-df2e3",
+    storageBucket: "nuestros-recuerdos-df2e3.firebasestorage.app",
+    messagingSenderId: "944402632332",
+    appId: "1:944402632332:web:d16386e0d27c140597b5a9",
+    measurementId: "G-TD2C01BTY2"
+  };
 
-        uploadTask.on('state_changed',
-          null,
-          (error) => { throw error; },
-          async () => {
-            // 2. Obtener URL pública
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+  // Inicializar Firebase
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+  const storage = firebase.storage();
+  const auth = firebase.auth();
 
-            // 3. Guardar metadatos en Firestore
-            await addDoc(collection(db, "recuerdos"), {
-              url: downloadURL,
-              descripcion: descInput.value.trim() || "",
-              fecha: new Date().toISOString(),
-              autor: "Anónimo" // Podríais personalizarlo más adelante
-            });
+  // Autenticación anónima (necesaria para las reglas)
+  auth.signInAnonymously().catch(console.error);
 
-            // Limpiar formulario
-            fileInput.value = '';
-            descInput.value = '';
-            alert('¡Recuerdo guardado! 🥰');
-          }
-        );
-      } catch (error) {
-        console.error(error);
-        alert('Error al subir: ' + error.message);
-      } finally {
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = '📸 Subir foto';
-      }
+  // --- ELEMENTOS DEL DOM ---
+  const loginScreen = document.getElementById('loginScreen');
+  const appScreen = document.getElementById('appScreen');
+  const usernameInput = document.getElementById('usernameInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginError = document.getElementById('loginError');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const fileInput = document.getElementById('fileInput');
+  const descInput = document.getElementById('descInput');
+  const seccionSelect = document.getElementById('seccionInput');
+  const seccionPersonalizada = document.getElementById('seccionPersonalizada');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const galleryContainer = document.getElementById('galleryContainer');
+
+  // --- LOGIN ---
+  function doLogin() {
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value.trim();
+    if (user === 'HACKER' && pass === 'HACKER1234') {
+      loginScreen.style.display = 'none';
+      appScreen.style.display = 'block';
+      loginError.style.display = 'none';
+    } else {
+      loginError.style.display = 'block';
+    }
+  }
+
+  loginBtn.addEventListener('click', doLogin);
+  usernameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+  passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+  logoutBtn.addEventListener('click', () => {
+    appScreen.style.display = 'none';
+    loginScreen.style.display = 'block';
+    usernameInput.value = 'HACKER';
+    passwordInput.value = 'HACKER1234';
+    loginError.style.display = 'none';
+  });
+
+  // --- FUNCIÓN PARA OBTENER LA SECCIÓN ---
+  function getSeccion() {
+    const selected = seccionSelect.value;
+    if (selected === 'Otro') {
+      return seccionPersonalizada.value.trim() || 'General';
+    }
+    return selected;
+  }
+
+  // --- SUBIR IMAGEN ---
+  uploadBtn.addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    if (!file) {
+      alert('📸 Selecciona una imagen primero');
+      return;
+    }
+
+    const seccion = getSeccion();
+    if (!seccion) {
+      alert('Por favor, escribe una sección válida');
+      return;
+    }
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = '⏳ Subiendo...';
+
+    try {
+      // 1) Subir a Storage
+      const storageRef = storage.ref(`recuerdos/${Date.now()}_${file.name}`);
+      const snapshot = await storageRef.put(file);
+      const downloadURL = await snapshot.ref.getDownloadURL();
+
+      // 2) Guardar en Realtime Database
+      const nuevoRef = database.ref('recuerdos').push();
+      await nuevoRef.set({
+        url: downloadURL,
+        descripcion: descInput.value.trim() || '',
+        fecha: new Date().toISOString(),
+        seccion: seccion,
+        autor: 'Anónimo'
+      });
+
+      // Limpiar formulario
+      fileInput.value = '';
+      descInput.value = '';
+      seccionPersonalizada.value = '';
+      alert('✅ ¡Recuerdo guardado! 🥰');
+
+    } catch (error) {
+      console.error(error);
+      alert('❌ Error al subir: ' + error.message);
+    } finally {
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = '📤 Subir recuerdo';
+    }
+  });
+
+  // --- MOSTRAR GALERÍA EN TIEMPO REAL (AGRUPADA POR SECCIÓN) ---
+  const recuerdosRef = database.ref('recuerdos');
+
+  recuerdosRef.on('value', (snapshot) => {
+    const data = snapshot.val();
+    galleryContainer.innerHTML = '';
+
+    if (!data) {
+      galleryContainer.innerHTML = `
+        <div class="empty-state">
+          <span class="emoji">💔</span>
+          No hay recuerdos aún<br>¡Sube la primera foto!
+        </div>
+      `;
+      return;
+    }
+
+    // Convertir objeto en array y ordenar por fecha (más reciente primero)
+    const items = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+    items.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    // Agrupar por sección
+    const grupos = {};
+    items.forEach(item => {
+      const sec = item.seccion || 'General';
+      if (!grupos[sec]) grupos[sec] = [];
+      grupos[sec].push(item);
     });
 
-    // Escuchar cambios en la base de datos y mostrar galería en tiempo real
-    const q = query(collection(db, "recuerdos"), orderBy("fecha", "desc"));
-    onSnapshot(q, (snapshot) => {
-      gallery.innerHTML = '';
-      if (snapshot.empty) {
-        gallery.innerHTML = '<div class="empty">No hay recuerdos aún 😢<br>¡Sube la primera foto!</div>';
-        return;
-      }
+    // Ordenar secciones alfabéticamente
+    const seccionesOrdenadas = Object.keys(grupos).sort();
 
-      snapshot.forEach((doc) => {
-        const data = doc.data();
+    // Renderizar cada sección
+    seccionesOrdenadas.forEach(sec => {
+      const itemsDeSec = grupos[sec];
+      const divSeccion = document.createElement('div');
+      divSeccion.className = 'seccion';
+
+      const titulo = document.createElement('div');
+      titulo.className = 'seccion-titulo';
+      titulo.innerHTML = `${sec} <span>${itemsDeSec.length}</span>`;
+      divSeccion.appendChild(titulo);
+
+      const gallery = document.createElement('div');
+      gallery.className = 'gallery';
+
+      itemsDeSec.forEach(item => {
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <img src="${data.url}" alt="Recuerdo" loading="lazy">
-          ${data.descripcion ? `<p>${data.descripcion}</p>` : ''}
-          <small>${new Date(data.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</small>
+          <img src="${item.url}" alt="Recuerdo" loading="lazy" />
+          <div class="card-content">
+            ${item.descripcion ? `<p>${item.descripcion}</p>` : ''}
+            <span class="fecha">${new Date(item.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            <span class="categoria">#${sec}</span>
+          </div>
         `;
         gallery.appendChild(card);
       });
+
+      divSeccion.appendChild(gallery);
+      galleryContainer.appendChild(divSeccion);
     });
-  </script>
+  });
+</script>
 </body>
 </html>
