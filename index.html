@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Nuestros Recuerdos 💕</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      margin: 1rem 0;
+      color: #ad1457;
+      font-size: 2rem;
+      text-shadow: 1px 1px 2px white;
+    }
+    .upload-section {
+      background: white;
+      border-radius: 20px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .upload-section input, .upload-section textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e91e63;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+    .upload-section textarea {
+      height: 60px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .btn {
+      background: #e91e63;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .card:active { transform: scale(0.98); }
+    .card img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      display: block;
+    }
+    .card p {
+      padding: 0.8rem 1rem;
+      color: #555;
+      font-size: 0.95rem;
+    }
+    .card small {
+      display: block;
+      padding: 0 1rem 0.8rem 1rem;
+      color: #aaa;
+      font-size: 0.8rem;
+    }
+    .loading, .empty {
+      text-align: center;
+      color: #ad1457;
+      font-style: italic;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💖 Nuestros Recuerdos</h1>
+
+    <!-- Subida de imágenes -->
+    <div class="upload-section">
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+      <textarea id="descInput" placeholder="Un recuerdo bonito... (opcional)"></textarea>
+      <button class="btn" id="uploadBtn">📸 Subir foto</button>
+      <small style="color:gray; text-align:center;">Ambos podéis subir desde el móvil o PC</small>
+    </div>
+
+    <!-- Galería -->
+    <div id="gallery" class="gallery">
+      <div class="loading">Cargando recuerdos...</div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs desde CDN -->
+  <script type="module">
+    // ⚙️ CONFIGURACIÓN DE FIREBASE (reemplaza con tus datos)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA_TU...TU_API_KEY",
+      authDomain: "tu-proyecto.firebaseapp.com",
+      projectId: "tu-proyecto",
+      storageBucket: "tu-proyecto.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abc123..."
+    };
+
+    // Inicializar Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const auth = getAuth(app);
+
+    // Autenticación anónima (necesaria para que las reglas permitan escribir)
+    signInAnonymously(auth).catch(console.error);
+
+    // Elementos
+    const fileInput = document.getElementById('fileInput');
+    const descInput = document.getElementById('descInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const gallery = document.getElementById('gallery');
+
+    // Subir imagen
+    uploadBtn.addEventListener('click', async () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('Selecciona una imagen primero 📸');
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Subiendo...';
+
+      try {
+        // 1. Subir archivo a Firebase Storage
+        const storageRef = ref(storage, `recuerdos/${Date.now()}_${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+
+        uploadTask.on('state_changed',
+          null,
+          (error) => { throw error; },
+          async () => {
+            // 2. Obtener URL pública
+            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+
+            // 3. Guardar metadatos en Firestore
+            await addDoc(collection(db, "recuerdos"), {
+              url: downloadURL,
+              descripcion: descInput.value.trim() || "",
+              fecha: new Date().toISOString(),
+              autor: "Anónimo" // Podríais personalizarlo más adelante
+            });
+
+            // Limpiar formulario
+            fileInput.value = '';
+            descInput.value = '';
+            alert('¡Recuerdo guardado! 🥰');
+          }
+        );
+      } catch (error) {
+        console.error(error);
+        alert('Error al subir: ' + error.message);
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = '📸 Subir foto';
+      }
+    });
+
+    // Escuchar cambios en la base de datos y mostrar galería en tiempo real
+    const q = query(collection(db, "recuerdos"), orderBy("fecha", "desc"));
+    onSnapshot(q, (snapshot) => {
+      gallery.innerHTML = '';
+      if (snapshot.empty) {
+        gallery.innerHTML = '<div class="empty">No hay recuerdos aún 😢<br>¡Sube la primera foto!</div>';
+        return;
+      }
+
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${data.url}" alt="Recuerdo" loading="lazy">
+          ${data.descripcion ? `<p>${data.descripcion}</p>` : ''}
+          <small>${new Date(data.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</small>
+        `;
+        gallery.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
